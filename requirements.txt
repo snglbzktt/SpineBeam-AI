@@ -1,0 +1,5 @@
+# Streamlit Community Cloud kurulumu (GPU'suz sunucu için CPU sürümü PyTorch).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.10.0+cpu
+torchvision==0.25.0+cpu
+-r v3/requirements-web.txt

@@ -17,7 +17,7 @@ import streamlit as st
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from evaluation import iou
-from run import RUNS, check_model_names, load_model
+from run import ROOT, RUNS, check_model_names, load_model
 
 POINT_NAMES = ("ULC", "URC", "LLC", "LRC", "LPC", "RPC", "SPC")
 POINT_HELP = {
@@ -43,9 +43,14 @@ class Vertebra:
     points: tuple[tuple[float, float, float], ...]
 
 
-def find_weights(runs: Path = RUNS) -> list[Path]:
-    """List trained weights, newest first."""
-    found = [*runs.glob("*/weights/best.pt"), *runs.glob("*/weights/last.pt")]
+MODELS = ROOT / "models"  # published weights that ship with the repository
+
+
+def find_weights(*folders: Path) -> list[Path]:
+    """List trained weights from local runs and published models, newest first."""
+    found: list[Path] = []
+    for folder in folders or (RUNS, MODELS):
+        found += [*folder.glob("*/weights/best.pt"), *folder.glob("*/weights/last.pt")]
     return sorted(found, key=lambda path: path.stat().st_mtime, reverse=True)
 
 
@@ -312,7 +317,7 @@ def main() -> None:
     with st.sidebar:
         st.header("Model")
         options = find_weights()
-        labels = [str(path.relative_to(RUNS)) for path in options] + ["Başka bir dosya…"]
+        labels = [str(path.relative_to(ROOT)) for path in options] + ["Başka bir dosya…"]
         choice = st.selectbox("Ağırlık", labels)
         if choice == "Başka bir dosya…":
             typed = st.text_input("best.pt yolu", placeholder=r"C:\...\weights\best.pt")
