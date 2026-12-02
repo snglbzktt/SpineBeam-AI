@@ -3,3 +3,5 @@
 torch==2.10.0+cpu
 torchvision==0.25.0+cpu
 -r v3/requirements-web.txt
+# Sunucu yalnızca bu dosya değişince yeniden kurulum yapar; web paketleri burada da yazılı.
+pillow-heif>=1.0,<2
