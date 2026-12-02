@@ -15,9 +15,12 @@ from typing import Any
 
 import streamlit as st
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+from pillow_heif import register_heif_opener
 
 from evaluation import iou
 from run import ROOT, RUNS, check_model_names, load_model
+
+register_heif_opener()  # lets Pillow open HEIC/HEIF photos from phones
 
 POINT_NAMES = ("ULC", "URC", "LLC", "LRC", "LPC", "RPC", "SPC")
 POINT_HELP = {
@@ -374,7 +377,7 @@ def main() -> None:
     with predict_tab:
         uploads = st.file_uploader(
             "Röntgen görüntüsü yükleyin",
-            type=["png", "jpg", "jpeg", "bmp", "tif", "tiff", "webp"],
+            type=["png", "jpg", "jpeg", "bmp", "tif", "tiff", "webp", "heic", "heif"],
             accept_multiple_files=True,
         )
         if not uploads:
