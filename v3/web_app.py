@@ -193,19 +193,6 @@ def as_report(
     }
 
 
-CAMERA_TAGS = (0x010F, 0x0110)  # EXIF Make and Model, written by phone and camera apps
-CAMERA_EXIF_TAGS = (0x829A, 0x9003, 0xA434)  # ExposureTime, DateTimeOriginal, LensModel
-
-
-def is_camera_photo(image: Image.Image) -> bool:
-    """Tell a photo taken with a camera from an exported X-ray or a screenshot."""
-    exif = image.getexif()
-    if any(str(exif.get(tag) or "").strip() for tag in CAMERA_TAGS):
-        return True
-    details = exif.get_ifd(0x8769)
-    return any(tag in details for tag in CAMERA_EXIF_TAGS)
-
-
 def png_bytes(image: Image.Image) -> bytes:
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
@@ -218,12 +205,6 @@ def show_prediction(
     """Predict one uploaded image in memory and render its results."""
     try:
         with Image.open(upload) as original:
-            if is_camera_photo(original):
-                st.warning(
-                    f"{upload.name}: Kamerayla çekilmiş fotoğraflar kabul edilmiyor. "
-                    "Röntgenin özgün görüntü dosyasını veya ekran görüntüsünü yükleyin."
-                )
-                return
             image = ImageOps.exif_transpose(original).convert("RGB")
         vertebrae = predict(
             model, names, image, settings["imgsz"], settings["box_conf"], settings["device"]
@@ -395,14 +376,9 @@ def main() -> None:
             "Röntgen görüntüsü yükleyin",
             type=["png", "jpg", "jpeg", "bmp", "tif", "tiff", "webp"],
             accept_multiple_files=True,
-            help="Yalnızca görüntü dosyası yükleyin. Kamerayla çekilmiş fotoğraflar "
-            "kabul edilmez; model özgün röntgen görüntüleriyle eğitildi.",
         )
         if not uploads:
-            st.info(
-                "Bir veya birden fazla görüntü dosyası seçin. Tahmin otomatik başlar. "
-                "Kamerayla çekilmiş fotoğraflar kabul edilmez."
-            )
+            st.info("Bir veya birden fazla görüntü seçin. Tahmin otomatik başlar.")
         for upload in uploads or []:
             with st.spinner(f"{upload.name} işleniyor…"):
                 show_prediction(upload, model, names, settings, view)
